@@ -27,7 +27,7 @@ fn create_vector_bit(size: usize) -> VectorBit {
 // ============================================================================
 
 fn bench_push(c: &mut Criterion) {
-    let mut group = c.benchmark_group("push (singola operazione)");
+    let mut group = c.benchmark_group("push()");
     // Capacità grande per misurare il costo ammortizzato senza riallocazioni frequenti
     group.bench_function("bitvec", |b| {
         let mut bv: BitVec<u8, Msb0> = BitVec::with_capacity(10_000);
@@ -41,7 +41,7 @@ fn bench_push(c: &mut Criterion) {
 }
 
 fn bench_pop(c: &mut Criterion) {
-    let mut group = c.benchmark_group("pop (singola operazione)");
+    let mut group = c.benchmark_group("pop()");
     // iter_batched crea un nuovo vettore pieno per ogni misurazione,
     // così misuriamo SOLO il costo della pop, senza panico da vettore vuoto.
     group.bench_function("bitvec", |b| {
@@ -62,7 +62,7 @@ fn bench_pop(c: &mut Criterion) {
 }
 
 fn bench_len(c: &mut Criterion) {
-    let mut group = c.benchmark_group("len (singola operazione)");
+    let mut group = c.benchmark_group("len()");
     let bv = create_bitvec(1000);
     let vb = create_vector_bit(1000);
     group.bench_function("bitvec", |b| b.iter(|| black_box(bv.len())));
@@ -71,7 +71,7 @@ fn bench_len(c: &mut Criterion) {
 }
 
 fn bench_empty(c: &mut Criterion) {
-    let mut group = c.benchmark_group("is_empty (singola operazione)");
+    let mut group = c.benchmark_group("empty()");
     let bv = create_bitvec(1000);
     let vb = create_vector_bit(1000);
     group.bench_function("bitvec", |b| b.iter(|| black_box(bv.is_empty())));
@@ -80,7 +80,7 @@ fn bench_empty(c: &mut Criterion) {
 }
 
 fn bench_access_bit(c: &mut Criterion) {
-    let mut group = c.benchmark_group("access_bit (singola lettura)");
+    let mut group = c.benchmark_group("access_bit()");
     let bv = create_bitvec(1000);
     let vb = create_vector_bit(1000);
     group.bench_function("bitvec", |b| {
@@ -92,8 +92,8 @@ fn bench_access_bit(c: &mut Criterion) {
     group.finish();
 }
 
-fn bench_set_bit(c: &mut Criterion) {
-    let mut group = c.benchmark_group("set_bit (singola scrittura)");
+fn bench_assign_bit(c: &mut Criterion) {
+    let mut group = c.benchmark_group("assign_bit()");
     group.bench_function("bitvec", |b| {
         b.iter_batched(
             || create_bitvec(1000),
@@ -122,7 +122,7 @@ fn bench_set_bit(c: &mut Criterion) {
 // ============================================================================
 
 fn bench_clone(c: &mut Criterion) {
-    let mut group = c.benchmark_group("clone (copia profonda di 1000 elementi)");
+    let mut group = c.benchmark_group("clone (deepcopy 1000 elements)");
     let bv = create_bitvec(1000);
     let vb = create_vector_bit(1000);
     group.bench_function("bitvec", |b| b.iter(|| black_box(bv.clone())));
@@ -131,7 +131,7 @@ fn bench_clone(c: &mut Criterion) {
 }
 
 fn bench_to_string(c: &mut Criterion) {
-    let mut group = c.benchmark_group("to_string (conversione di 1000 elementi)");
+    let mut group = c.benchmark_group("to_string (1000 elements)");
     let bv = create_bitvec(1000);
     let vb = create_vector_bit(1000);
 
@@ -143,7 +143,8 @@ fn bench_to_string(c: &mut Criterion) {
     });
     group.bench_function("vector_bit", |b| {
         b.iter(|| {
-            let s: String = vb.iter().map(|b| if b == 0 { '0' } else { '1' }).collect();
+            //let s: String = vb.iter().map(|b| if b == 0 { '0' } else { '1' }).collect();
+            let s: String = vb.to_string();
             black_box(s);
         })
     });
@@ -151,7 +152,7 @@ fn bench_to_string(c: &mut Criterion) {
 }
 
 fn bench_comparison(c: &mut Criterion) {
-    let mut group = c.benchmark_group("confronto (1000 elementi)");
+    let mut group = c.benchmark_group("equals (1000 elements)");
     let bv1 = create_bitvec(1000);
     let bv2 = create_bitvec(1000);
     let vb1 = create_vector_bit(1000);
@@ -164,7 +165,7 @@ fn bench_comparison(c: &mut Criterion) {
 }
 
 fn bench_concatenazione(c: &mut Criterion) {
-    let mut group = c.benchmark_group("concatenazione (500 + 500 elementi)");
+    let mut group = c.benchmark_group("concat (500 + 500 elementi)");
     let bv1 = create_bitvec(500);
     let bv2 = create_bitvec(500);
     let vb1 = create_vector_bit(500);
@@ -179,7 +180,7 @@ fn bench_concatenazione(c: &mut Criterion) {
     });
     group.bench_function("vector_bit", |b| {
         b.iter(|| {
-            let mut target = vb1.dup();
+            let mut target = vb1.clone();
             target += &vb2;
             black_box(target);
         })
@@ -188,7 +189,7 @@ fn bench_concatenazione(c: &mut Criterion) {
 }
 
 fn bench_iterazione(c: &mut Criterion) {
-    let mut group = c.benchmark_group("iterazione (scansione di 1000 elementi)");
+    let mut group = c.benchmark_group("iterator (looping 1000 elements)");
     let bv = create_bitvec(1000);
     let vb = create_vector_bit(1000);
 
@@ -214,7 +215,7 @@ fn bench_iterazione(c: &mut Criterion) {
 }
 
 fn bench_from_str(c: &mut Criterion) {
-    let mut group = c.benchmark_group("parsing_da_str (1000 caratteri)");
+    let mut group = c.benchmark_group("parse_from_str (1000 chr)");
     let s: String = (0..1000).map(|i| if i % 2 == 0 { '1' } else { '0' }).collect();
 
     group.bench_function("bitvec", |b| {
@@ -245,7 +246,7 @@ criterion_group!(
     bench_len,
     bench_empty,
     bench_access_bit,
-    bench_set_bit,
+    bench_assign_bit,
     bench_clone,
     bench_to_string,
     bench_comparison,
