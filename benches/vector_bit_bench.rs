@@ -54,7 +54,7 @@ fn bench_pop(c: &mut Criterion) {
     group.bench_function("vector_bit", |b| {
         b.iter_batched(
             || create_vector_bit(1000),
-            |mut vb| black_box(vb.pop()),
+            |mut vb| black_box(unsafe { vb.pop_unsafe() }),
             BatchSize::SmallInput,
         )
     });
@@ -87,7 +87,7 @@ fn bench_access_bit(c: &mut Criterion) {
         b.iter(|| black_box(bv.get(black_box(500)).map_or(false, |x| *x)))
     });
     group.bench_function("vector_bit", |b| {
-        b.iter(|| black_box(vb.access(black_box(500))))
+        b.iter(|| black_box(unsafe { vb.access_unsafe(black_box(500)) }))
     });
     group.finish();
 }
@@ -108,7 +108,7 @@ fn bench_set_bit(c: &mut Criterion) {
         b.iter_batched(
             || create_vector_bit(1000),
             |mut vb| {
-                vb.assign(black_box(500), black_box(1));
+                unsafe { vb.assign_unsafe(black_box(500), black_box(1)); }
                 vb
             },
             BatchSize::SmallInput,
@@ -126,7 +126,7 @@ fn bench_clone(c: &mut Criterion) {
     let bv = create_bitvec(1000);
     let vb = create_vector_bit(1000);
     group.bench_function("bitvec", |b| b.iter(|| black_box(bv.clone())));
-    group.bench_function("vector_bit", |b| b.iter(|| black_box(vb.dup())));
+    group.bench_function("vector_bit", |b| b.iter(|| black_box(vb.clone())));
     group.finish();
 }
 
@@ -143,11 +143,7 @@ fn bench_to_string(c: &mut Criterion) {
     });
     group.bench_function("vector_bit", |b| {
         b.iter(|| {
-            let len = vb.len();
-            let mut s = String::with_capacity(len);
-            for i in 0..len {
-                s.push(if vb.access(i) == 1 { '1' } else { '0' });
-            }
+            let s: String = vb.iter().map(|b| if b == 0 { '0' } else { '1' }).collect();
             black_box(s);
         })
     });
@@ -162,7 +158,8 @@ fn bench_comparison(c: &mut Criterion) {
     let vb2 = create_vector_bit(1000);
 
     group.bench_function("bitvec", |b| b.iter(|| black_box(bv1 == bv2)));
-    group.bench_function("vector_bit", |b| b.iter(|| black_box(vb1.equal(&vb2))));
+    //group.bench_function("vector_bit", |b| b.iter(|| black_box(vb1.equal(&vb2))));
+    group.bench_function("vector_bit", |b| b.iter(|| black_box(vb1 == vb2)));
     group.finish();
 }
 
@@ -183,10 +180,7 @@ fn bench_concatenazione(c: &mut Criterion) {
     group.bench_function("vector_bit", |b| {
         b.iter(|| {
             let mut target = vb1.dup();
-            let len = vb2.len();
-            for i in 0..len {
-                target.push(vb2.access(i));
-            }
+            target += &vb2;
             black_box(target);
         })
     });
@@ -210,9 +204,8 @@ fn bench_iterazione(c: &mut Criterion) {
     group.bench_function("vector_bit", |b| {
         b.iter(|| {
             let mut sum = 0;
-            let len = vb.len();
-            for i in 0..len {
-                if vb.access(i) == 1 { sum += 1; }
+            for bit in vb.iter() {
+                if bit != 0 { sum += 1; }
             }
             black_box(sum);
         })
@@ -234,10 +227,7 @@ fn bench_from_str(c: &mut Criterion) {
     });
     group.bench_function("vector_bit", |b| {
         b.iter(|| {
-            let mut vb = VectorBit::with_capacity(s.len());
-            for c in s.chars() {
-                if c == '1' { vb.push(1); } else if c == '0' { vb.push(0); }
-            }
+            let vb = VectorBit::from(&s);
             black_box(vb);
         })
     });
