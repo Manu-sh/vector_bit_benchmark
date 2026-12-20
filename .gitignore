@@ -24,4 +24,8 @@ rustc-ice-*.txt
 #.idea/
 
 !target/criterion/
-!target/criterion/*
+!target/criterion/report/
+!target/criterion/report/**
+!target/criterion/*_*/
+!target/criterion/*_*/report/
+!target/criterion/*_*/report/**
