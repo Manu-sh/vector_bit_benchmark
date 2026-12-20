@@ -1,0 +1,6 @@
+[build]
+rustflags = [
+    "-C", "target-cpu=native",                 # -march=native -mtune=native
+    "-C", "llvm-args=-unroll-threshold=1000",  # -funroll-loops
+]
+
