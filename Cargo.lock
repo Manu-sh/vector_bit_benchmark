@@ -519,7 +519,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 [[package]]
 name = "vector_bit"
 version = "0.1.0"
-source = "git+https://github.com/Manu-sh/vector_bit.git#c86c26958ca638277296d24ef828149b5f97f4b0"
+source = "git+https://github.com/Manu-sh/vector_bit.git#70fa9edf7d80f6a80cdecb5fc31a85b567c711cb"
 dependencies = [
  "libc",
 ]
