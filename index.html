@@ -1,19 +1,242 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
-    <title>vector_bit Benchmarks</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vector_bit — Benchmarks</title>
     <style>
-        body { font-family: sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; }
-        iframe { width: 100%; height: 800px; border: 1px solid #ccc; }
+        :root {
+            --bg-1: #0b1222;
+            --bg-2: #131a2e;
+            --card: #ffffff;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --accent: #6366f1;
+            --accent-2: #22d3ee;
+            --radius: 18px;
+            --shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            min-height: 100vh;
+            background:
+                radial-gradient(1200px 600px at 15% -10%, rgba(99,102,241,0.35), transparent 60%),
+                radial-gradient(1000px 500px at 110% 20%, rgba(34,211,238,0.22), transparent 55%),
+                linear-gradient(160deg, var(--bg-1), var(--bg-2) 55%, #0b1222 100%);
+            color: var(--ink);
+            display: flex;
+            justify-content: center;
+            padding: 32px 20px 48px;
+        }
+        .page {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(130deg, #1e293b 0%, #312e81 55%, #0e7490 130%);
+            border: 1px solid rgba(148,163,184,0.25);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 36px 40px;
+            color: #f8fafc;
+        }
+        .hero::after {
+            content: "";
+            position: absolute;
+            right: -80px; top: -80px;
+            width: 260px; height: 260px;
+            background: radial-gradient(circle, rgba(34,211,238,0.35), transparent 70%);
+            pointer-events: none;
+        }
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #a5f3fc;
+            margin: 0 0 14px;
+        }
+        .hero-eyebrow .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--accent-2);
+            box-shadow: 0 0 10px var(--accent-2);
+        }
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(28px, 4.2vw, 44px);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            font-weight: 800;
+            position: relative; z-index: 1;
+        }
+        .hero h1 .grad {
+            background: linear-gradient(90deg, #67e8f9, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p.subtitle {
+            position: relative; z-index: 1;
+            margin: 14px 0 0;
+            max-width: 62ch;
+            color: #c7d2fe;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .hero a {
+            color: #ffffff;
+            font-weight: 600;
+            text-decoration: underline;
+            text-decoration-color: var(--accent-2);
+            text-underline-offset: 3px;
+            transition: color .2s ease, text-decoration-color .2s ease;
+        }
+        .hero a:hover { color: #a5f3fc; text-decoration-color: #a5f3fc; }
+        .meta {
+            position: relative; z-index: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid rgba(148,163,184,0.35);
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            color: #e2e8f0;
+        }
+        .badge svg { opacity: .85; }
+        .live-dot {
+            width: 9px; height: 9px; border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 8px #34d399;
+            animation: pulse 1.8s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: .55; }
+        }
+        .report {
+            background: var(--card);
+            border: 1px solid rgba(148,163,184,0.35);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .report-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 24px;
+            background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+        .report-head h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .report-head h2 .icon {
+            display: grid;
+            place-items: center;
+            width: 34px; height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            color: #fff;
+            box-shadow: 0 6px 14px rgba(99,102,241,0.35);
+        }
+        .report-head .hint {
+            margin: 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .report iframe {
+            width: 100%;
+            height: clamp(600px, 78vh, 980px);
+            border: 0;
+            display: block;
+            background: #0f172a;
+        }
+        .report-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 24px;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 12.5px;
+            color: var(--muted);
+            flex-wrap: wrap;
+        }
+        .report-foot code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            background: #eef2f7;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: 12px;
+            color: #334155;
+        }
+        @media (max-width: 640px) {
+            .hero { padding: 26px 22px; }
+            .report-head { padding: 16px 18px; }
+            .report iframe { height: 70vh; min-height: 480px; }
+        }
     </style>
 </head>
 <body>
-    <h1>📊 Benchmark vector_bit</h1>
-    <p>Confronto con <a href="https://github.com/ferrilab/bitvec">bitvec</a></p>
-    <p>Last update: 2026-12-22</p>
+    <div class="page">
+        <header class="hero">
+            <p class="hero-eyebrow"><span class="dot"></span>Performance · Criterion</p>
+            <h1>📊 Benchmark <span class="grad">vector_bit</span></h1>
+            <p class="subtitle">Confronto con <a href="https://github.com/ferrilab/bitvec" target="_blank" rel="noopener">bitvec</a>: confronto di performance e latenza rispetto alla libreria di riferimento.</p>
+            <div class="meta">
+                <span class="badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    Last update: 2026-12-22
+                </span>
+                <span class="badge"><span class="live-dot"></span>Report attivo</span>
+                <span class="badge">1 report · criterion</span>
+            </div>
+        </header>
 
-    <h2>Full report</h2>
-    <iframe src="https://manu-sh.github.io/vector_bit_benchmark/target/criterion/report/index.html"></iframe>
+        <main class="report">
+            <div class="report-head">
+                <h2><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="4" y1="10" x2="4" y2="21"/><line x1="9" y1="5" x2="9" y2="21"/><line x1="14" y1="14" x2="14" y2="21"/><line x1="19" y1="8" x2="19" y2="21"/></svg></span>Full report</h2>
+                <p class="hint">iframe · contenuto generato da Criterion</p>
+            </div>
+            <iframe src="https://manu-sh.github.io/vector_bit_benchmark/target/criterion/report/index.html" title="vector_bit benchmark report" loading="lazy"></iframe>
+            <div class="report-foot">
+                <span>Sorgente: <code>target/criterion/report/index.html</code></span>
+                <span>Aggiornato il 2026-12-22 · via GitHub Pages</span>
+            </div>
+        </main>
+    </div>
 </body>
 </html>
-
